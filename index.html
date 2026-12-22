@@ -37,6 +37,8 @@ label{display:block;font-size:14px;font-weight:500;color:var(--mute);margin:0 0 
 <div id="busan-share-root">
 
 <style>
+html,body{height:100%;overflow:hidden}
+#busan-share-root{position:fixed;inset:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:26px 26px;background-attachment:local}
 header{display:contents}
 nav{position:sticky;top:env(safe-area-inset-top);z-index:5;background:var(--bg);box-shadow:0 1.5px 0 var(--line)}
 .band{background:var(--sea);color:#fff;position:relative;overflow:hidden;padding-top:env(safe-area-inset-top)}
@@ -76,7 +78,7 @@ nav button[aria-selected=true]{background:var(--acc2);color:var(--acct);font-wei
 </header>
 
 <style>
-main{max-width:640px;margin:0 auto;padding:20px 16px 60px}
+main{max-width:640px;margin:0 auto;padding:20px 16px calc(60px + env(safe-area-inset-bottom))}
 .sync{display:flex;gap:9px;align-items:flex-start;padding:9px 13px;border-radius:12px;font-size:13px;color:var(--mute);background:var(--card);border:1.5px solid var(--line);box-shadow:none;margin-bottom:26px}
 .sync i{width:8px;height:8px;border-radius:50%;background:#3fa66a;flex:none;margin-top:7px}
 .sync.local i{background:#d6a33c}.sync.ro i{background:#999}.sync.saving i{background:var(--acc)}
@@ -200,11 +202,11 @@ main{max-width:640px;margin:0 auto;padding:20px 16px 60px}
 .pass .tp{display:flex;justify-content:space-between;padding:11px 18px;border-bottom:1.5px dashed var(--line);font-size:13px;color:var(--mute);background:var(--acc2)}
 .pass.back .tp{background:var(--acc2)}.pass.back .tp span:first-child{color:var(--coralt)}
 .pass .tp span:first-child{color:var(--acct);font-weight:700}
-.pass .rt{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:16px 18px 18px;gap:8px}
+.pass .rt{display:grid;grid-template-columns:1fr auto 1fr;align-items:start;padding:16px 18px 18px;gap:8px}
 .pass .rt div:last-child{text-align:right}
 .pass b{display:block;font-size:32px;line-height:1.1;font-weight:700;font-variant-numeric:tabular-nums}
 .pass strong{font-size:16px;letter-spacing:1px;font-weight:500}.pass span{display:block;font-size:13px;color:var(--mute)}
-.pass svg{width:46px;height:30px;color:var(--acct)}
+.pass svg{width:46px;height:30px;margin-top:14px;color:var(--acct)}
 .card{padding:18px 18px 8px;margin-bottom:24px}.card h3{margin:0 0 14px;font-size:17px;font-weight:700}
 .note{font-size:13px;color:var(--mute);margin:0 0 12px}
 .row2{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
@@ -217,7 +219,7 @@ main{max-width:640px;margin:0 auto;padding:20px 16px 60px}
 <button class="add" id="add-fl" style="margin-bottom:26px">＋ 新增航班</button>
 <style>
 .hc{padding:18px;margin-bottom:24px}.hc .lh{margin-bottom:10px}
-.hcb{display:flex;gap:14px;align-items:flex-start}
+.hcb{display:flex;gap:14px;align-items:flex-start}.hcb+.hcb{margin-top:16px;padding-top:16px;border-top:1.5px dashed var(--line)}.hd8{display:block;font-size:13px;font-weight:700;color:var(--acct)}
 .hcb .hi{width:48px;height:48px;flex:none;border-radius:12px;background:var(--acc2);color:var(--acct);display:grid;place-items:center}.hcb .hi svg{width:26px;height:26px}
 .hcb h4{margin:0;font-size:18px;line-height:1.35}.hcb p{margin:3px 0 0;font-size:14px;color:var(--mute);overflow-wrap:anywhere}
 .hcb .map{margin-top:8px}
@@ -232,7 +234,7 @@ main{max-width:640px;margin:0 auto;padding:20px 16px 60px}
 
 <section id="p-money" hidden>
 <style>
-.sum{padding:18px;margin-bottom:26px}
+#ef{scroll-margin-top:calc(env(safe-area-inset-top) + 76px)}.sum{padding:18px;margin-bottom:26px}
 .sum .big{font-size:40px;font-weight:700;line-height:1.15;letter-spacing:-1px;color:var(--sea)}.sum .big small{font-size:15px;margin-left:4px}
 .sum .sub{color:var(--mute);font-size:14px}
 .rate{display:flex;align-items:center;gap:6px;font-size:14px;margin:10px 0 14px;flex-wrap:wrap}
@@ -524,7 +526,7 @@ const[s,k]=stat(t);$('#badge').hidden=false;$('#badge').textContent=s==='cancel'
 $('#back').onclick=()=>go(null);
 function tab(x){ui.tab=x;$$('nav [data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===x));const tr=ui.view==='trip';
 $('#p-home').hidden=ui.view!=='home';$('#p-setup').hidden=ui.view!=='setup';['plan','fly','money','prep'].forEach(p=>$('#p-'+p).hidden=!tr||p!==x)}
-$('#nav').onclick=e=>{const b=e.target.closest('[data-tab]');if(b){tab(b.dataset.tab);scrollTo(0,0)}};
+$('#nav').onclick=e=>{const b=e.target.closest('[data-tab]');if(b){tab(b.dataset.tab);$('#busan-share-root').scrollTo(0,0)}};
 
 /* home */
 function card(t){const[s,k]=stat(t),sp=spent(t);const tag=s==='cancel'?'已取消':s==='up'?'倒數 '+k+' 天':s==='now'?'旅行中':(sp?'NT$'+fmt(sp):'已回國');
@@ -554,7 +556,7 @@ const by=[];hits.forEach((h,i)=>{let g=by.find(x=>x.t===h.t);if(!g)by.push(g={t:
 el.innerHTML='<p class="qh">找到 '+hits.length+' 筆，點一下就會跳過去</p>'+by.map(g=>'<div class="box qg"><h4>'+esc(g.t.name)+'・'+esc(g.t.start.slice(0,7).replace('-','/'))+'</h4>'+g.xs.map(([h,i])=>'<button class="qr" data-h="'+i+'"><span class="chip">'+esc(h.kind)+'</span><span><b>'+hl(h.title,q)+'</b>'+(h.sub?'<small>'+esc(h.sub)+'</small>':'')+'</span></button>').join('')+'</div>').join('')}
 $('#q').addEventListener('input',renderSearch);
 $('#qres').onclick=e=>{const b=e.target.closest('[data-h]');if(!b)return;const h=hits[+b.dataset.h];if(!h)return;
-jump={day:h.day,tab:h.tab||'plan',chk:h.chk};if(ui.tid===h.t.id&&ui.view==='trip')route();else go(h.t.id);scrollTo(0,0)};
+jump={day:h.day,tab:h.tab||'plan',chk:h.chk};if(ui.tid===h.t.id&&ui.view==='trip')route();else go(h.t.id);$('#busan-share-root').scrollTo(0,0)};
 
 /* trip dialog */
 const DR={JPY:4.8,KRW:45,THB:1.1,USD:0.031,EUR:0.029,HKD:0.24,TWD:1};
@@ -620,8 +622,13 @@ function renderHotel(){const t=T(),has=!!((t.hotel||'').trim()||(t.hotelNote||''
 $('#hform').hidden=!ed;$('#hview').hidden=ed;$('#h-edit').textContent=ed?'完成':'編輯';$('#h-edit').hidden=!has&&!hEdit;
 if(ed)return;const lines=(t.hotelNote||'').split('\n').map(x=>x.trim()).filter(Boolean),urls=lines.filter(x=>/^https:\/\/\S+$/.test(x)),txt=lines.filter(x=>!/^https?:\/\//.test(x));
 const ml=u=>/goo\.gl|google\./.test(u)?'Google 地圖':/naver/.test(u)?'NAVER 地圖':lab(u);
+const np=x=>x.replace(/（.*?）|\(.*?\)/g,'').trim()||x,parts=(t.hotel||'').split(/→|->/).map(x=>x.trim()).filter(Boolean),dated=txt.map(x=>x.match(/^[\d\/–~\-\s]+[：:]\s*(.+)$/)).filter(Boolean).map(m=>np(m[1]));
+const hs=parts.length>1&&dated.length===parts.length?dated:parts.map(np);
+const ico='<div class="hi" aria-hidden="true">'+P+'<path d="M3 20V9l9-5 9 5v11"/><path d="M9 20v-6h6v6M3 20h18"/></svg></div>',ma=(u,n)=>'<a class="map" href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">'+esc(n)+' ↗</a>',mn=t.map==='naver'?'NAVER 地圖':'Google 地圖';
+if(parts.length>1&&dated.length===parts.length){const DL=/^([\d\/–~\-\s]+)[：:]\s*(.+)$/,rest=txt.filter(x=>!DL.test(x));
+$('#hview').innerHTML=txt.filter(x=>DL.test(x)).map(x=>{const m=x.match(DL),n=np(m[2]),pl=(m[2].match(/（(.*?)）|\((.*?)\)/)||[]).slice(1).find(Boolean);return '<div class="hcb">'+ico+'<div><small class="hd8">'+esc(m[1].trim())+'</small><h4>'+esc(n)+'</h4>'+(pl?'<p>'+esc(pl)+'</p>':'')+ma(mapUrl(t,n),mn)+'</div></div>'}).join('')+rest.map(x=>'<p class="note" style="margin-top:12px">'+esc(x)+'</p>').join('')+urls.map(u=>ma(u,ml(u))).join('');return}
 $('#hview').innerHTML='<div class="hcb"><div class="hi" aria-hidden="true">'+P+'<path d="M3 20V9l9-5 9 5v11"/><path d="M9 20v-6h6v6M3 20h18"/></svg></div><div style="min-width:0"><h4>'+esc(t.hotel||'住宿')+'</h4>'+txt.map(x=>'<p>'+esc(x)+'</p>').join('')+
-'<div>'+urls.map(u=>'<a class="map" href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">'+esc(ml(u))+' ↗</a>').join('')+(t.hotel?'<a class="map" href="'+esc(mapUrl(t,t.hotel.replace(/（.*?）|\(.*?\)/g,'').trim()||t.hotel))+'" target="_blank" rel="noopener noreferrer">'+(t.map==='naver'?'NAVER 地圖':'Google 地圖')+' ↗</a>':'')+'</div></div></div>'}
+'<div>'+urls.map(u=>'<a class="map" href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">'+esc(ml(u))+' ↗</a>').join('')+hs.map(h=>'<a class="map" href="'+esc(mapUrl(t,h))+'" target="_blank" rel="noopener noreferrer">'+(hs.length>1?esc(h):t.map==='naver'?'NAVER 地圖':'Google 地圖')+' ↗</a>').join('')+'</div></div></div>'}
 $('#h-edit').onclick=()=>{if(hEdit){$('#hotel').dispatchEvent(new Event('change'));$('#hotel-note').dispatchEvent(new Event('change'))}hEdit=!hEdit;renderHotel()};
 $('#flights').onclick=e=>{const b=e.target.closest('[data-f]');if(b)openFl(+b.dataset.f)};
 $('#add-fl').onclick=()=>openFl(-1);
