@@ -90,10 +90,10 @@ main{max-width:640px;margin:0 auto;padding:20px 16px 60px}
 .code{font-family:ui-monospace,Menlo,monospace;font-size:13px;background:var(--field);border:1px solid var(--line);border-radius:10px;padding:10px;word-break:break-all;margin:0 0 12px}
 .linkb{background:none;border:0;color:var(--acc);font-weight:700;text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:0}
 </style>
-<div class="box su"><h2>建立新的共用手帳</h2><p class="note">第一次用、要邀請朋友的人選這個。貼上 Firebase 資料庫網址（設定時拿到的那串 https 開頭的網址）。</p>
+<div class="box su"><h2>建立新的共用手帳</h2>
 <label>資料庫網址<input id="su-db" inputmode="url" autocapitalize="off" autocomplete="off" placeholder="https://xxxx-default-rtdb.asia-southeast1.firebasedatabase.app"></label>
 <button class="btn hot full" id="su-new" style="margin:0">建立</button></div>
-<div class="box su"><h2>加入朋友分享的行程</h2><p class="note">朋友傳給你的邀請訊息，整段貼上就好。換新手機的話，貼上你自己的「換手機代碼」也可以。</p>
+<div class="box su"><h2>加入朋友分享的行程</h2>
 <label>邀請訊息<textarea id="su-code" rows="3" autocapitalize="off" placeholder="貼上邀請訊息或邀請碼"></textarea></label>
 <button class="btn hot full" id="su-join" style="margin:0">加入</button></div>
 <button class="linkb" id="su-local">先不用雲端，資料只存在這支手機</button>
@@ -135,7 +135,7 @@ main{max-width:640px;margin:0 auto;padding:20px 16px 60px}
 .qr .chip{flex:none;margin-top:2px}
 .qr mark{background:var(--sand);color:inherit;border-radius:3px;padding:0 1px}
 </style>
-<div class="srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="q" type="search" autocomplete="off" placeholder="搜尋地點、店名、花費（例如：釜山塔）" aria-label="搜尋所有旅行"></div>
+<div class="srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="q" type="search" autocomplete="off" placeholder="搜尋地點、店名、花費" aria-label="搜尋所有旅行"></div>
 <div id="qres"></div>
 <div class="box stats" id="stats"></div>
 <div id="trips"></div>
@@ -211,7 +211,7 @@ main{max-width:640px;margin:0 auto;padding:20px 16px 60px}
 <div class="box card"><h3>住宿</h3>
 <label>飯店名稱<input id="hotel" placeholder="飯店名稱"></label>
 <label>地址、訂房代號、入住時間<textarea id="hotel-note" rows="3" placeholder="貼上地址或訂房資訊"></textarea></label>
-<p class="note">填好之後，每天的行程卡會顯示「住 ○○」。</p></div>
+</div>
 </section>
 
 <section id="p-money" hidden>
@@ -245,7 +245,7 @@ main{max-width:640px;margin:0 auto;padding:20px 16px 60px}
 </style>
 <div class="sec"><div class="ic" style="background:var(--sand);color:#8a6a1f"><svg viewBox="0 0 24 24"><path d="M12 3v18M16.5 7.5c0-1.9-2-3-4.5-3s-4.5 1.2-4.5 3.2c0 4.6 9.5 2.4 9.5 7.3 0 2.1-2 3.5-5 3.5s-5-1.4-5-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div><div><h2>旅費記帳</h2></div></div>
 <div class="box sum tape"><div class="sub">這趟總花費（約台幣）</div><div class="big" id="tot">0<small>TWD</small></div><div class="sub" id="tot-k"></div>
-<div class="rate">1 台幣 =<input id="rate" type="number" min="0.0001" step="any" inputmode="decimal" aria-label="匯率"><span id="rate-u"></span><span class="sub">（改成你實際換到的）</span></div>
+<div class="rate">1 台幣 =<input id="rate" type="number" min="0.0001" step="any" inputmode="decimal" aria-label="匯率"><span id="rate-u"></span></div>
 <div class="bars" id="bars"></div></div>
 <form id="ef" class="box card"><h3 id="ef-h">新增一筆</h3>
 <label>金額<div class="amt"><input id="e-amt" type="number" min="0" step="any" inputmode="decimal" placeholder="0" required><div class="seg" id="e-cur"><button type="button" data-c="L" id="cur-l"></button><button type="button" data-c="TWD">NT$</button></div></div></label>
@@ -436,9 +436,9 @@ conf={db:'https://'+m[1].toLowerCase(),book:rid(),seed:true};saveConf();connect(
 $('#su-join').onclick=()=>{joinText($('#su-code').value)};
 $('#su-local').onclick=()=>{conf={local:true};saveConf();go(null)};
 function renderCloud(){const el=$('#cloud');if(!conf)return;
-if(conf.local){el.innerHTML='<h3>雲端同步</h3><p class="note">目前資料只存在這支手機。改成雲端同步後，就能把某一趟分享給朋友一起改，現在的資料會一起帶上去。</p><div class="row2"><button class="btn hot" id="cl-on">改成雲端同步</button></div>';return}
-el.innerHTML='<h3>加入朋友分享的行程</h3><p class="note">把朋友傳來的邀請訊息整段貼上。</p><textarea id="cl-code" rows="2" aria-label="邀請訊息" placeholder="貼上邀請訊息"></textarea><div class="row2" style="margin-top:10px"><button class="btn hot" id="cl-join">加入</button></div>'+
-'<h3 style="margin-top:18px">換手機用的代碼</h3><p class="note">這是你整本手帳的鑰匙，換新手機時貼上就能找回全部旅行。<b>不要傳給別人</b>，要邀請朋友請到那一趟旅行裡按「分享」。</p><div class="row2"><button class="btn" id="cl-copy">複製換手機代碼</button><button class="btn" id="cl-off">登出這本手帳</button></div>'}
+if(conf.local){el.innerHTML='<h3>雲端同步</h3><div class="row2"><button class="btn hot" id="cl-on">改成雲端同步</button></div>';return}
+el.innerHTML='<h3>加入朋友分享的行程</h3><textarea id="cl-code" rows="2" aria-label="邀請訊息" placeholder="貼上邀請訊息"></textarea><div class="row2" style="margin-top:10px"><button class="btn hot" id="cl-join">加入</button></div>'+
+'<h3 style="margin-top:18px">換手機用的代碼</h3><div class="row2"><button class="btn" id="cl-copy">複製換手機代碼</button><button class="btn" id="cl-off">登出這本手帳</button></div>'}
 $('#cloud').onclick=async e=>{const id=e.target.id;
 if(id==='cl-join'){if(joinText($('#cl-code').value))$('#cl-code').value=''}
 if(id==='cl-copy'){try{await navigator.clipboard.writeText('旅行手帳換手機代碼（不要給別人）：'+bookCode());toast('已複製，存在自己的備忘錄就好')}catch{toast('不能複製')}}
@@ -446,8 +446,8 @@ if(id==='cl-on'){conf=null;try{localStorage.removeItem(CK)}catch{}route()}
 if(id==='cl-off'){if(e.target.dataset.sure){try{root&&root.off();localStorage.removeItem(CK);localStorage.removeItem(CACHE)}catch{}location.reload()}else{e.target.dataset.sure=1;e.target.textContent='確定？先複製好換手機代碼';e.target.classList.add('danger')}}};
 /* share one trip */
 function openShare(){const t=T();if(!t)return;$('#sh-c').hidden=!t.shared;
-if(t.shared){$('#sh-h').textContent='邀請朋友加入「'+t.name+'」';$('#sh-n').textContent='朋友只會看到這一趟，你的其他旅行看不到。拿到邀請的人都能一起改這趟的行程和記帳，只傳給同行的人就好。';$('#sh-c').textContent=tripCode(t);$('#sh-ok').textContent='複製邀請訊息'}
-else{$('#sh-h').textContent='分享「'+t.name+'」';$('#sh-n').textContent='只會分享這一趟，你的其他旅行朋友看不到。開始分享後，會產生這一趟專用的邀請訊息。';$('#sh-ok').textContent='開始分享'}
+if(t.shared){$('#sh-h').textContent='邀請朋友加入「'+t.name+'」';$('#sh-c').textContent=tripCode(t);$('#sh-ok').textContent='複製邀請訊息'}
+else{$('#sh-h').textContent='分享「'+t.name+'」';$('#sh-ok').textContent='開始分享'}
 $('#sdlg').showModal()}
 $('#shb').onclick=openShare;$('#sh-x').onclick=()=>$('#sdlg').close();
 $('#sh-ok').onclick=async()=>{const t=T();if(!t)return;
@@ -512,7 +512,7 @@ jump={day:h.day,tab:h.tab||'plan',chk:h.chk};if(ui.tid===h.t.id&&ui.view==='trip
 const DR={JPY:4.8,KRW:45,THB:1.1,USD:0.031,EUR:0.029,HKD:0.24,TWD:1};
 function openTrip(edit){tEdit=edit;const t=edit?T():null;$('#th').textContent=edit?'這趟旅行的設定':'新增旅行';$('#t-ok').textContent=edit?'儲存':'建立';$('#t-del').hidden=!edit;$('#t-del').textContent=t&&t.shared?'從我的手帳移除這趟（其他人不受影響）':'刪除這趟旅行';$('#t-cwrap').hidden=!edit;$('#t-cancel').checked=!!(t&&t.canceled);
 $('#t-name').value=t?t.name:'';$('#t-city').value=t?t.city:'';$('#t-start').value=t?t.start:'';$('#t-end').value=t?t.end:'';$('#t-cur').value=t?t.cur:'JPY';$('#t-rate').value=t?t.rate:DR.JPY;
-$('#t-msg').textContent=edit?'改日期時，同一天的行程會保留；超出新日期範圍的天數會被移除。':'匯率是預設的大概值，出發前記得改成你實際換到的。';$('#tdlg').showModal()}
+$('#t-msg').textContent='';$('#tdlg').showModal()}
 $('#t-cur').onchange=e=>{if(!tEdit)$('#t-rate').value=DR[e.target.value]||1};
 $('#newtrip').onclick=()=>openTrip(false);$('#setb').onclick=()=>openTrip(true);$('#t-x').onclick=()=>$('#tdlg').close();
 $('#tf').onsubmit=e=>{e.preventDefault();const v={name:$('#t-name').value.trim(),city:$('#t-city').value.trim(),start:$('#t-start').value,end:$('#t-end').value,cur:$('#t-cur').value,rate:+$('#t-rate').value};
@@ -526,7 +526,7 @@ $('#t-del').onclick=()=>{const t=T();keep();S.trips=S.trips.filter(x=>x!==t);com
 function renderPlan(){const t=T(),D=t.days,d=D[ui.day];
 $('#steps').style.gridTemplateColumns='repeat('+D.length+',minmax(48px,1fr))';
 $('#steps').innerHTML=D.map((x,i)=>'<button role="tab" aria-selected="'+(i===ui.day)+'" data-i="'+i+'"><span class="d"></span><b>'+esc(x.date.replace(/^0/,'').replace('/0','/'))+'</b><small>'+esc(x.dow)+'</small></button>').join('');
-const hotel=t.hotel?'住 '+esc(t.hotel):'住宿還沒填（在「航班」頁填）';
+const hotel=t.hotel?'住 '+esc(t.hotel):'住宿還沒填';
 $('#day').innerHTML='<div class="box day"><div class="art" aria-hidden="true">'+(LINE[d.icon]||LINE.pin)+'</div><div style="flex:1"><small>Day '+(ui.day+1)+' · '+esc(d.date)+' '+esc(d.dow)+'</small>'+
 (ui.edit?'<div class="dayed"><input id="day-t" value="'+esc(d.title)+'" placeholder="這天的主題" aria-label="這天的標題" maxlength="40"><select id="day-i" aria-label="圖示">'+Object.keys(ICN).map(k=>'<option value="'+k+'"'+(k===d.icon?' selected':'')+'>圖示：'+ICN[k]+'</option>').join('')+'</select></div>':'<h3>'+(esc(d.title)||'待安排')+'</h3>')+'<p>'+hotel+'</p></div></div>';
 const sel=$('#steps [aria-selected=true]');if(sel)sel.scrollIntoView({block:'nearest',inline:'center'});
@@ -574,7 +574,7 @@ function renderMoney(){const t=T(),E=t.exp,tot=spent(t);
 $('#tot').innerHTML=fmt(tot)+'<small>TWD</small>';$('#tot-k').textContent=t.cur==='TWD'?'':'≈ '+sym(t)+fmt(tot*t.rate);$('#rate').value=t.rate;$('#rate-u').textContent=cname(t);
 $('#cur-l').textContent=sym(t)+' '+cname(t);$('#cur-l').hidden=t.cur==='TWD';if(t.cur==='TWD')ui.cur='TWD';
 const by=CATS.map(c=>[c,E.filter(x=>x.category===c).reduce((a,x)=>a+twd(x,t),0)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]),mx=by[0]?.[1]||1;
-$('#bars').innerHTML=by.length?by.map(([c,v])=>'<div class="bar"><span>'+c+'</span><div class="tr"><span style="width:'+Math.max(3,v/mx*100)+'%"></span></div><span>NT$'+fmt(v)+'</span></div>').join(''):'<div class="sub">記下第一筆，這裡會出現各分類的長條。</div>';
+$('#bars').innerHTML=by.length?by.map(([c,v])=>'<div class="bar"><span>'+c+'</span><div class="tr"><span style="width:'+Math.max(3,v/mx*100)+'%"></span></div><span>NT$'+fmt(v)+'</span></div>').join(''):'';
 const dv=$('#e-day').value;$('#e-day').innerHTML=t.days.map((d,i)=>'<option value="'+i+'">'+esc(d.date+' '+d.dow)+'</option>').join('');$('#e-day').value=dv&&+dv<t.days.length?dv:String(ui.day);
 $('#e-cat').innerHTML=CATS.map(c=>'<button type="button" data-c="'+c+'" aria-pressed="'+(c===ui.cat)+'">'+c+'</button>').join('');
 $$('#e-cur button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===ui.cur));
