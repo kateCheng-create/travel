@@ -261,7 +261,7 @@ main{max-width:640px;margin:0 auto;padding:20px 16px calc(60px + env(safe-area-i
 .er{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:start;background:none;border:0;border-bottom:1px solid var(--line);padding:11px 0;min-height:52px}
 .er:last-child{border-bottom:0}.er b{display:block;font-size:16px;font-weight:500;line-height:1.4}.er small{display:block;font-size:13px;color:var(--mute)}
 .er .m{text-align:right;white-space:nowrap;flex:none}.er .m b{font-weight:700}
-.vw{margin-bottom:14px}#ppl,.ask{padding:16px 18px;margin-bottom:26px}#me-ed{margin:10px auto 0}#ppl[hidden],.ask[hidden]{display:none}.vw button{flex:1}
+.hows{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:8px;margin-top:12px}.hows:empty{display:none}.hows div{background:var(--soft);border-radius:10px;padding:8px 10px}.hows small{display:block;font-size:13px;color:var(--mute)}.hows b{font-size:16px;white-space:nowrap}.vw{margin-bottom:14px}#ppl,.ask{padding:16px 18px;margin-bottom:26px}#me-ed{margin:10px auto 0}#ppl[hidden],.ask[hidden]{display:none}.vw button{flex:1}
 .ask{display:block;width:100%;text-align:start;color:var(--ink);border-color:var(--coral)}.ask b{display:block;font-size:17px;color:var(--coralt)}.ask span{font-size:14px;color:var(--mute)}
 .who{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.who:empty{display:none}.who button{border:1px solid var(--line);border-radius:999px;background:var(--card);padding:5px 16px;min-height:44px;max-width:100%;overflow-wrap:anywhere}.who [aria-pressed=true]{background:var(--coral2);border-color:var(--coral);color:var(--coralt);font-weight:700}.who .plus{border-style:dashed;color:var(--mute)}
 .nw{display:flex;gap:8px;margin-bottom:14px}.nw[hidden]{display:none}.nw input{margin:0}.nw .btn{flex:none}#e-per{margin-inline-start:8px;font-weight:400}
@@ -273,6 +273,7 @@ main{max-width:640px;margin:0 auto;padding:20px 16px calc(60px + env(safe-area-i
 <button type="button" class="box ask" id="me-ask" hidden><b>你是誰？</b><span>選好名字，就能看到自己花了多少</span></button>
 <div class="box sum tape"><div class="seg vw" id="mv" hidden><button type="button" data-v="me">我的</button><button type="button" data-v="all">全部</button></div>
 <div class="sub" id="tot-h"></div><div class="big" id="tot">0<small>TWD</small></div><div class="sub" id="tot-k"></div><div class="sub" id="tot-o"></div>
+<div class="hows" id="hows"></div>
 <details class="rate" id="rate-d"><summary id="rate-s"></summary><div>1 台幣 =<input id="rate" type="number" min="0.0001" step="any" inputmode="decimal" aria-label="匯率"><span id="rate-u"></span></div></details>
 <div class="bars" id="bars"></div><button type="button" class="delb" id="me-ed" hidden></button></div>
 <div class="box" id="ppl" hidden></div>
@@ -352,6 +353,7 @@ dialog h2{margin:0 0 14px;font-size:20px}
 <label>項目<input id="e-name" maxlength="80" required></label>
 <div class="lbl">分類</div><div class="cats" id="e-cat" style="margin-bottom:14px"></div>
 <div class="two"><label style="grid-column:1/-1">日期<select id="e-day"></select></label><input id="e-date" type="date" aria-label="選日期" hidden></div>
+<div class="lbl">怎麼付的</div><div class="cats" id="e-how" style="margin-bottom:14px"></div>
 <div class="lbl">誰付的</div><div class="who" id="e-pay"></div>
 <div class="nw" id="e-nw" hidden><input id="e-new" maxlength="12" placeholder="同行的人的名字" autocomplete="off"><button type="button" class="btn" id="e-add">加入</button></div>
 <div id="e-sw"><div class="lbl">算誰的花費<span id="e-per"></span></div><div class="who" id="e-sp"></div></div>
@@ -701,6 +703,10 @@ const people=t=>[...new Set([me(t),...arr(t.people),...t.exp.flatMap(x=>[x.payer
 function settle(t){const net={};t.exp.forEach(x=>{if(!x.payer)return;const p=parts(x),v=twd(x,t);net[x.payer]=(net[x.payer]||0)+v;p.forEach(n=>net[n]=(net[n]||0)-v/p.length)});
 const a=Object.entries(net).map(([n,v])=>({n,v})),out=[];for(;;){a.sort((x,y)=>y.v-x.v);const g=a[0],o=a[a.length-1];if(!g||g.v<1||o.v>-1)break;const v=Math.min(g.v,-o.v);out.push({from:o.n,to:g.n,v});g.v-=v;o.v+=v}return out}
 let mv={};
+/* x.how: cash / card / stored-value card; optional. the last one picked on this phone is the next default */
+const HOWS=['現金','信用卡','儲值卡'],HK='tb-how';let lastHow='';try{lastHow=localStorage.getItem(HK)||''}catch{}
+const drawHow=()=>{$('#e-how').innerHTML=HOWS.map(h=>'<button type="button" data-h="'+h+'" aria-pressed="'+(h===ui.how)+'">'+h+'</button>').join('')};
+$('#e-how').onclick=e=>{const b=e.target.closest('[data-h]');if(b){ui.how=ui.how===b.dataset.h?'':b.dataset.h;drawHow()}};
 function renderMoney(){const t=T(),my=me(t),ps=people(t),all=spent(t),mine=my?t.exp.filter(x=>share(x,my,t)>0):[],same=mine.length===t.exp.length&&ps.length<2;
 const V=!my||same?'all':mv[t.id]||(mine.length||!t.exp.length?'me':'all'),M=V==='me',val=M?x=>share(x,my,t):x=>twd(x,t),E=M?mine:t.exp,tot=E.reduce((a,x)=>a+val(x),0);
 $('#me-ask').hidden=!!my;$('#mv').hidden=!my||same;$$('#mv button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===V));$('#me-ed').hidden=!my;$('#me-ed').textContent='你是「'+my+'」・更改';
@@ -717,12 +723,13 @@ $('#bars').innerHTML=by.length>1?by.map(([c,v])=>'<div class="bar"><span>'+c+'</
 const dv=dayFor===t.id?$('#e-day').value:'',dd=$('#e-date').value;dayFor=t.id;$('#e-day').innerHTML='<option value="x">選其他日期</option>'+t.days.map((d,i)=>'<option value="'+i+'">'+esc(sd(d.date)+' '+d.dow)+'</option>').join('')+'<option value="-1">不指定日期</option>';if(dv==='x')setDay('x',dd);else if(dv&&+dv<t.days.length)setDay(dv);else defDay();
 $('#e-cat').innerHTML=CATS.map(c=>'<button type="button" data-c="'+c+'" aria-pressed="'+(c===ui.cat)+'">'+c+'</button>').join('');
 $$('#e-cur button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===ui.cur));
-$('#e-count').textContent=E.length+' 筆';drawWho();conv();
+$('#e-count').textContent=E.length+' 筆';drawWho();drawHow();conv();
+const hs=[...HOWS,''].map(h=>[h||'沒寫',E.filter(x=>(HOWS.includes(x.how)?x.how:'')===h).reduce((a,x)=>a+val(x),0)]).filter(x=>x[1]>0);$('#hows').innerHTML=E.some(x=>HOWS.includes(x.how))?hs.map(([h,v])=>'<div><small>'+h+'</small><b>NT$'+fmt(v)+'</b></div>').join(''):'';
 const g=t.days.map((d,i)=>({d,xs:E.filter(x=>x.day===i)})).filter(x=>x.xs.length);const off=E.filter(x=>!(x.day>=0&&x.day<t.days.length)),od=[...new Set(off.filter(x=>isD(x.date)).map(x=>x.date))].sort().map(k=>({k,d:{date:md(k),dow:dowOf(k)+(k<t.start?'・出發前':'')},xs:off.filter(x=>x.date===k)}));
 g.unshift(...od.filter(x=>x.k<t.start));g.push(...od.filter(x=>x.k>=t.start));const nd=off.filter(x=>!isD(x.date));if(nd.length)g.push({d:{date:'沒記日期',dow:''},xs:nd});
 $('#elist').innerHTML=g.length?g.map(({d,xs})=>'<div class="box grp"><div class="gh"><span>'+esc(sd(d.date)+' '+d.dow)+'</span><span>NT$'+fmt(xs.reduce((a,x)=>a+val(x),0))+'</span></div>'+xs.map(x=>{const loc=x.currency!=='TWD',p=parts(x),k=M?p.length:1,nm=n=>n===my?'我':esc(n),c=loc?esc((CUR[x.currency]||[x.currency])[0]):'NT$',sub=[k>1?'全部 '+c+fmt(x.amount):'',loc?'約 NT$'+fmt(val(x)):''].filter(Boolean).join('・');
 const w=!x.payer&&!p.length?'':(x.payer?nm(x.payer)+'付':'')+(p.length>1?(x.payer?'・':'')+p.length+' 人分':p[0]!==x.payer?(x.payer?'・':'')+'算'+nm(p[0])+'的':'');
-return '<button class="er" data-ee="'+esc(x.id)+'"><span><b>'+esc(x.name)+'</b><small>'+esc(x.category)+(w?'・'+w:'')+'</small></span><span class="m"><b>'+c+fmt(x.amount/k)+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</span></button>'}).join('')+'</div>').join(''):'<div class="empty">'+(M&&t.exp.length?'還沒有算你的花費，按「全部」看大家的':'還沒有花費，按「＋ 記一筆」開始')+'</div>'}
+return '<button class="er" data-ee="'+esc(x.id)+'"><span><b>'+esc(x.name)+'</b><small>'+esc(x.category)+(x.how?'・'+esc(x.how):'')+(w?'・'+w:'')+'</small></span><span class="m"><b>'+c+fmt(x.amount/k)+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</span></button>'}).join('')+'</div>').join(''):'<div class="empty">'+(M&&t.exp.length?'還沒有算你的花費，按「全部」看大家的':'還沒有花費，按「＋ 記一筆」開始')+'</div>'}
 $('#mv').onclick=e=>{const b=e.target.closest('[data-v]');if(b){mv[T().id]=b.dataset.v;renderMoney()}};
 /* expense form: payer + whose. until touched, "whose" follows the payer */
 function setPay(n,sp){ui.pay=n;ui.sp=sp&&sp.length?[...sp]:n?[n]:[];ui.spT=!!(sp&&sp.length)}
@@ -753,7 +760,7 @@ $('#e-amt').addEventListener('input',conv);
 $('#rate').onchange=e=>{const n=+e.target.value;if(n>0){T().rate=n;commit();renderMoney()}else e.target.value=T().rate};
 $('#e-cur').onclick=e=>{const b=e.target.closest('[data-c]');if(b){ui.cur=b.dataset.c;$$('#e-cur button').forEach(x=>x.setAttribute('aria-pressed',x===b));conv()}};
 $('#e-cat').onclick=e=>{const b=e.target.closest('[data-c]');if(b){ui.cat=b.dataset.c;$$('#e-cat button').forEach(x=>x.setAttribute('aria-pressed',x===b))}};
-function resetE(){const t=T();ui.eid=null;$('#ef').reset();$('#ef-h').textContent='記一筆';$('#e-save').textContent='記下來';$('#e-more').hidden=false;$('#e-del').hidden=true;ui.cur=t.cur==='TWD'||stat(t)[0]==='up'?'TWD':'L';setPay(me(t));$('#e-nw').hidden=true;$('#e-new').value='';defDay()}
+function resetE(){const t=T();ui.eid=null;$('#ef').reset();$('#ef-h').textContent='記一筆';$('#e-save').textContent='記下來';$('#e-more').hidden=false;$('#e-del').hidden=true;ui.cur=t.cur==='TWD'||stat(t)[0]==='up'?'TWD':'L';setPay(me(t));ui.how=HOWS.includes(lastHow)?lastHow:'';$('#e-nw').hidden=true;$('#e-new').value='';defDay()}
 const newE=()=>{resetE();renderMoney();$('#edlg').showModal();$('#e-amt').focus()};
 $('#e-open').onclick=()=>me(T())?newE():openMe(newE);
 $('#edlg').addEventListener('close',()=>{ui.eid=null});
@@ -761,10 +768,10 @@ $('#e-del').onclick=()=>{const t=T(),id=ui.eid;keep();t.exp=t.exp.filter(x=>x.id
 $('#e-day').onchange=e=>setDay(e.target.value);
 $('#e-cancel').onclick=()=>$('#edlg').close();
 $('#ef').onsubmit=e=>{e.preventDefault();const t=T(),amount=+$('#e-amt').value,name=$('#e-name').value.trim();if(!name||!(amount>0))return;
-const old=ui.eid&&t.exp.find(y=>y.id===ui.eid);const x={id:ui.eid||uid(),ts:old?.ts||Date.now(),name,amount,currency:ui.cur==='TWD'?'TWD':t.cur,category:ui.cat,day:-1,payer:ui.pay||''};if(ui.sp.length&&!(ui.sp.length===1&&ui.sp[0]===x.payer))x.split=[...ui.sp];
+const old=ui.eid&&t.exp.find(y=>y.id===ui.eid);const x={id:ui.eid||uid(),ts:old?.ts||Date.now(),name,amount,currency:ui.cur==='TWD'?'TWD':t.cur,category:ui.cat,day:-1,payer:ui.pay||''};if(ui.sp.length&&!(ui.sp.length===1&&ui.sp[0]===x.payer))x.split=[...ui.sp];if(ui.how)x.how=ui.how;if(!ui.eid){lastHow=ui.how||'';try{localStorage.setItem(HK,lastHow)}catch{}}
 const dv=$('#e-day').value,dd=$('#e-date').value;if(dv==='x'){if(!isD(dd))return;const k=Math.round((pd(dd)-pd(t.start))/864e5);if(k>=0&&k<t.days.length)x.day=k;else x.date=dd}else if(dv!=='')x.day=+dv;
 if(ui.eid)t.exp[t.exp.findIndex(y=>y.id===ui.eid)]=x;else t.exp.push(x);commit({exp:x});if(e.submitter&&e.submitter.id==='e-more'){const c=ui.cur,p=x.payer,q=x.split,v=$('#e-day').value,d=$('#e-date').value;resetE();ui.cur=c;setPay(p,q);setDay(v,d);renderMoney();$('#e-amt').focus()}else{$('#edlg').close();renderMoney()}toast('記好了')};
-$('#elist').onclick=e=>{const b=e.target.closest('[data-ee]');if(!b)return;const t=T(),x=t.exp.find(y=>y.id===b.dataset.ee);if(!x)return;resetE();ui.eid=x.id;ui.cur=x.currency==='TWD'?'TWD':'L';ui.cat=x.category;$('#e-amt').value=x.amount;$('#e-name').value=x.name;setPay(x.payer||'',arr(x.split));renderMoney();x.day>=0&&x.day<t.days.length?setDay(String(x.day)):isD(x.date)?setDay('x',x.date):setDay('-1');$('#ef-h').textContent='編輯這筆';$('#e-save').textContent='儲存';$('#e-more').hidden=true;$('#e-del').hidden=false;$('#edlg').showModal()};
+$('#elist').onclick=e=>{const b=e.target.closest('[data-ee]');if(!b)return;const t=T(),x=t.exp.find(y=>y.id===b.dataset.ee);if(!x)return;resetE();ui.eid=x.id;ui.cur=x.currency==='TWD'?'TWD':'L';ui.cat=x.category;$('#e-amt').value=x.amount;$('#e-name').value=x.name;setPay(x.payer||'',arr(x.split));ui.how=x.how||'';renderMoney();x.day>=0&&x.day<t.days.length?setDay(String(x.day)):isD(x.date)?setDay('x',x.date):setDay('-1');$('#ef-h').textContent='編輯這筆';$('#e-save').textContent='儲存';$('#e-more').hidden=true;$('#e-del').hidden=false;$('#edlg').showModal()};
 
 /* prep */
 const IMGRE=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
@@ -801,7 +808,7 @@ $('#dl').onclick=()=>{try{const a=document.createElement('a'),u=URL.createObject
 $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(S,null,1));toast('已複製，可以貼到記事本保存')}catch{toast('這裡不能複製')}};
 const POS={'pads.webp':'35% 90%','cheese.webp':'66% 88%','seafood.webp':'66% 88%'};
 $('#imp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{if(f.size>4e6)throw 0;const o=JSON.parse(await f.text()),str=v=>typeof v==='string'?v:'';
-if(o&&o.v===2&&o.trip&&typeof o.trip==='object'){const t=norm(JSON.parse(JSON.stringify(o.trip)));delete t.shared;delete t.canceled;t.id=uid();t.exp=arr(o.trip.exp).filter(x=>x&&+x.amount>0).map((x,i)=>({id:/^[a-z0-9]+$/i.test(x.id||'')?x.id:uid(),ts:x.ts||i+1,name:str(x.name),amount:+x.amount,currency:typeof x.currency==='string'?x.currency:'TWD',category:CATS.includes(x.category)?x.category:'其他',day:Number.isInteger(x.day)?x.day:-1,...(isD(x.date)?{date:x.date}:{}),payer:str(x.payer),...(arr(x.split).length?{split:arr(x.split).map(str)}:{})}));
+if(o&&o.v===2&&o.trip&&typeof o.trip==='object'){const t=norm(JSON.parse(JSON.stringify(o.trip)));delete t.shared;delete t.canceled;t.id=uid();t.exp=arr(o.trip.exp).filter(x=>x&&+x.amount>0).map((x,i)=>({id:/^[a-z0-9]+$/i.test(x.id||'')?x.id:uid(),ts:x.ts||i+1,name:str(x.name),amount:+x.amount,currency:typeof x.currency==='string'?x.currency:'TWD',category:CATS.includes(x.category)?x.category:'其他',day:Number.isInteger(x.day)?x.day:-1,...(isD(x.date)?{date:x.date}:{}),payer:str(x.payer),...(HOWS.includes(x.how)?{how:x.how}:{}),...(arr(x.split).length?{split:arr(x.split).map(str)}:{})}));
 if(!t.name||!/^\d{4}-\d\d-\d\d$/.test(t.start||'')||!/^\d{4}-\d\d-\d\d$/.test(t.end||'')||!t.days.length)throw 0;keep();S.trips.push(t);commit({trip:t});go(t.id);return toast('已加入「'+t.name+'」',true)}
 if(o&&o.v===2&&Array.isArray(o.trips)){keep();S=o;S.trips.forEach(norm);commit({all:true});go(null);return toast('已匯入全部資料',true)}
 if(!(o&&o.version===3&&o.data&&Array.isArray(o.data.days)&&o.data.days.length))throw 0;const od=o.data;
