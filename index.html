@@ -37,11 +37,12 @@ label{display:block;font-size:14px;font-weight:500;color:var(--mute);margin:0 0 
 <div id="busan-share-root">
 
 <style>
-html,body{height:100%;overflow:hidden}
-#busan-share-root{position:fixed;inset:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:26px 26px;background-attachment:local}
+/* iPhone blurs about 30px below the status bar: in the home-screen app the stuck tabs stop just under that */
+:root{--edge:0px}@media (display-mode:standalone){:root{--edge:30px}}
 header{display:contents}
-nav{position:sticky;top:env(safe-area-inset-top);z-index:5;background:var(--bg);box-shadow:0 1.5px 0 var(--line)}
-.band{background:var(--sea);color:#fff;position:relative;overflow:hidden;padding-top:env(safe-area-inset-top)}
+nav:before{content:"";position:absolute;left:0;right:0;bottom:100%;height:var(--edge);background:var(--bg)}
+nav{position:sticky;top:calc(env(safe-area-inset-top) + var(--edge));z-index:5;background:var(--bg);box-shadow:0 1.5px 0 var(--line)}
+.band{background:var(--sea);color:#fff;position:relative;z-index:6;overflow:hidden;padding-top:env(safe-area-inset-top)}
 body:before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--sea);z-index:10}
 .band svg.wv{position:absolute;right:-10px;bottom:-4px;width:220px;height:60px;opacity:.35}
 .hd{max-width:640px;margin:0 auto;padding:18px 20px 16px;display:flex;align-items:flex-end;gap:10px;position:relative}
@@ -112,7 +113,7 @@ main{max-width:640px;margin:0 auto;padding:20px 16px calc(60px + env(safe-area-i
 <style>
 .stats{display:grid;grid-template-columns:repeat(3,1fr);margin-bottom:30px;padding:16px 6px}
 .stats div{text-align:center;border-left:1.5px dashed var(--line)}.stats div:first-child{border:0}
-.stats b{display:block;font-size:28px;font-weight:700;line-height:1.2;color:var(--sea)}
+.stats b{display:block;font-size:28px;font-weight:700;line-height:1.2;color:var(--acct)}
 .stats span{font-size:13px;color:var(--mute)}
 .grp-h{font-size:15px;font-weight:700;color:var(--mute);margin:0 0 12px}
 .trip{display:flex;gap:14px;align-items:center;width:100%;text-align:start;padding:14px;margin-bottom:16px;background:var(--card)}
@@ -233,8 +234,8 @@ main{max-width:640px;margin:0 auto;padding:20px 16px calc(60px + env(safe-area-i
 
 <section id="p-money" hidden>
 <style>
-#ef{scroll-margin-top:calc(env(safe-area-inset-top) + 76px)}.sum{padding:18px;margin-bottom:26px}
-.sum .big{font-size:40px;font-weight:700;line-height:1.15;letter-spacing:-1px;color:var(--sea)}.sum .big small{font-size:15px;margin-left:4px}
+#ef{scroll-margin-top:calc(env(safe-area-inset-top) + var(--edge) + 76px)}.sum{padding:18px;margin-bottom:26px}
+.sum .big{font-size:40px;font-weight:700;line-height:1.15;letter-spacing:-1px;color:var(--acct)}.sum .big small{font-size:15px;margin-left:4px}
 .sum .sub{color:var(--mute);font-size:14px}
 .rate{display:flex;align-items:center;gap:6px;font-size:14px;margin:10px 0 14px;flex-wrap:wrap}
 .rate input{width:84px;text-align:center;padding:6px}
@@ -269,7 +270,7 @@ main{max-width:640px;margin:0 auto;padding:20px 16px calc(60px + env(safe-area-i
 <label>金額<div class="amt"><input id="e-amt" type="number" min="0" step="any" inputmode="decimal" placeholder="0" required><div class="seg" id="e-cur"><button type="button" data-c="L" id="cur-l"></button><button type="button" data-c="TWD">NT$</button></div></div></label>
 <label>項目<input id="e-name" maxlength="80" required></label>
 <label>分類<div class="cats" id="e-cat"></div></label>
-<div class="two"><label>日期<select id="e-day"></select></label><label>誰付的<input id="e-payer" maxlength="30" placeholder="名字"></label></div>
+<div class="two"><label>日期<select id="e-day"></select><input id="e-date" type="date" aria-label="選日期" hidden></label><label>誰付的<input id="e-payer" maxlength="30" placeholder="名字"></label></div>
 <button class="btn hot full" id="e-save">記下來</button><button type="button" class="btn full" id="e-cancel" hidden style="margin-top:-8px">取消編輯</button></form>
 <div class="sec"><h2 style="font-size:20px">花費明細</h2><div class="sp"></div><span class="chip" id="e-count">0 筆</span></div>
 <div id="elist"></div>
@@ -544,7 +545,7 @@ const[s,k]=stat(t);$('#badge').hidden=false;$('#badge').textContent=s==='cancel'
 $('#back').onclick=()=>go(null);
 function tab(x){ui.tab=x;$$('nav [data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===x));const tr=ui.view==='trip';
 $('#p-home').hidden=ui.view!=='home';$('#p-setup').hidden=ui.view!=='setup';['plan','fly','money','prep'].forEach(p=>$('#p-'+p).hidden=!tr||p!==x)}
-$('#nav').onclick=e=>{const b=e.target.closest('[data-tab]');if(b){tab(b.dataset.tab);$('#busan-share-root').scrollTo(0,0)}};
+$('#nav').onclick=e=>{const b=e.target.closest('[data-tab]');if(b){tab(b.dataset.tab);scrollTo(0,0)}};
 
 /* home */
 function card(t){const[s,k]=stat(t),sp=spent(t);const tag=s==='cancel'?'已取消':s==='up'?'倒數 '+k+' 天':s==='now'?'旅行中':(sp?'NT$'+fmt(sp):'已回國');
@@ -565,7 +566,7 @@ if(nz(t.name+t.city).includes(k))out.push({t,kind:'旅行',title:t.name,sub:span
 t.days.forEach((d,i)=>{const where='Day '+(i+1)+' · '+sd(d.date)+' '+d.dow;
 if(d.title&&nz(d.title).includes(k))out.push({t,day:i,kind:'那天',title:d.title,sub:where});
 d.items.forEach(x=>{if(nz(x.n+'|'+x.d+'|'+x.q).includes(k))out.push({t,day:i,kind:x.skip?'沒去':x.m||'行程',title:x.n,sub:where+(x.t?' · '+x.t:'')+(x.d?'｜'+x.d:'')})})});
-t.exp.forEach(x=>{if(nz(x.name+'|'+(x.payer||'')).includes(k)){const loc=x.currency!=='TWD';out.push({t,tab:'money',kind:'花費',title:x.name,sub:(loc?(CUR[x.currency]||[x.currency])[0]:'NT$')+fmt(x.amount)+(t.days[x.day]?' · '+sd(t.days[x.day].date):'')+(x.payer?' · '+x.payer+' 付':'')})}});
+t.exp.forEach(x=>{if(nz(x.name+'|'+(x.payer||'')).includes(k)){const loc=x.currency!=='TWD';out.push({t,tab:'money',kind:'花費',title:x.name,sub:(loc?(CUR[x.currency]||[x.currency])[0]:'NT$')+fmt(x.amount)+(t.days[x.day]?' · '+sd(t.days[x.day].date):isD(x.date)?' · '+md(x.date):'')+(x.payer?' · '+x.payer+' 付':'')})}});
 Object.keys(CT).forEach(c=>(t.lists[c]||[]).forEach(x=>{if(nz(x.n+'|'+(x.d||'')).includes(k))out.push({t,tab:'prep',chk:c,kind:CT[c],title:x.n,sub:(x.d||'')+(x.done?(x.d?' · ':'')+'已完成':'')})}))});
 return out}
 function renderSearch(){const el=$('#qres'),q=$('#q').value.trim();if(!q){el.innerHTML='';hits=[];return}
@@ -574,7 +575,7 @@ const by=[];hits.forEach((h,i)=>{let g=by.find(x=>x.t===h.t);if(!g)by.push(g={t:
 el.innerHTML='<p class="qh">找到 '+hits.length+' 筆，點一下就會跳過去</p>'+by.map(g=>'<div class="box qg"><h4>'+esc(g.t.name)+'・'+esc(g.t.start.slice(0,7).replace('-','/'))+'</h4>'+g.xs.map(([h,i])=>'<button class="qr" data-h="'+i+'"><span class="chip">'+esc(h.kind)+'</span><span><b>'+hl(h.title,q)+'</b>'+(h.sub?'<small>'+esc(h.sub)+'</small>':'')+'</span></button>').join('')+'</div>').join('')}
 $('#q').addEventListener('input',renderSearch);
 $('#qres').onclick=e=>{const b=e.target.closest('[data-h]');if(!b)return;const h=hits[+b.dataset.h];if(!h)return;
-jump={day:h.day,tab:h.tab||'plan',chk:h.chk};if(ui.tid===h.t.id&&ui.view==='trip')route();else go(h.t.id);$('#busan-share-root').scrollTo(0,0)};
+jump={day:h.day,tab:h.tab||'plan',chk:h.chk};if(ui.tid===h.t.id&&ui.view==='trip')route();else go(h.t.id);scrollTo(0,0)};
 
 /* trip dialog */
 const DR={JPY:4.8,KRW:45,THB:1.1,USD:0.031,EUR:0.029,HKD:0.24,TWD:1};
@@ -588,7 +589,7 @@ if(!v.name||!v.city||!v.start||!v.end||!(v.rate>0))return;if(v.end<v.start){$('#
 if(nDays(v)>60){$('#t-msg').textContent='一趟最多 60 天。';return}
 if(tEdit){const t=T(),sh=dayShift(t,v),nn=nDays(v),moved=t.start!==v.start,lost=t.days.filter((d,i)=>(i+sh<0||i+sh>=nn)&&d.items.length);
 if(lost.length&&tSure!==v.start+v.end){tSure=v.start+v.end;$('#t-msg').textContent='改成這個日期會刪掉 '+lost.map(d=>sd(d.date)+' 的 '+d.items.length+' 個行程').join('、')+'。確定的話再按一次「儲存」。';$('#t-msg').scrollIntoView({block:'nearest'});return}
-keep();let ex=false;t.exp.forEach(x=>{if(!(x.day>=0))return;const k=x.day+sh,q=k>=0&&k<nn?k:-1;if(q!==x.day){x.day=q;ex=true}});ui.day=Math.max(0,ui.day+sh);if(moved&&!sh&&arr(t.stays).length){const k=Math.round((pd(v.start)-pd(t.start))/864e5);t.stays=arr(t.stays).map(x=>({...x,from:x.from&&addD(x.from,k),to:x.to&&addD(x.to,k)}))}Object.assign(t,v);if(tTheme==='tea')delete t.theme;else t.theme=tTheme;if(tCover===null)delete t.cover;else if(tCover)t.cover=tCover;if($('#t-cancel').checked)t.canceled=true;else delete t.canceled;t.map=v.cur==='KRW'?'naver':'google';t.days=mkDays(t,t.days,sh);ui.day=Math.min(ui.day,t.days.length-1);commit(ex?{trip:t}:{});$('#tdlg').close();renderAll();toast(moved&&t.flights.length?'已儲存，航班日期要另外改':'已儲存',true)}
+keep();let ex=false;t.exp.forEach(x=>{if(!(x.day>=0)){if(isD(x.date)){const k=Math.round((pd(x.date)-pd(v.start))/864e5);if(k>=0&&k<nn){x.day=k;delete x.date;ex=true}}return}const k=x.day+sh,q=k>=0&&k<nn?k:-1;if(q!==x.day){if(q<0)x.date=addD(t.start,x.day);x.day=q;ex=true}});ui.day=Math.max(0,ui.day+sh);if(moved&&!sh&&arr(t.stays).length){const k=Math.round((pd(v.start)-pd(t.start))/864e5);t.stays=arr(t.stays).map(x=>({...x,from:x.from&&addD(x.from,k),to:x.to&&addD(x.to,k)}))}Object.assign(t,v);if(tTheme==='tea')delete t.theme;else t.theme=tTheme;if(tCover===null)delete t.cover;else if(tCover)t.cover=tCover;if($('#t-cancel').checked)t.canceled=true;else delete t.canceled;t.map=v.cur==='KRW'?'naver':'google';t.days=mkDays(t,t.days,sh);ui.day=Math.min(ui.day,t.days.length-1);commit(ex?{trip:t}:{});$('#tdlg').close();renderAll();toast(moved&&t.flights.length?'已儲存，航班日期要另外改':'已儲存',true)}
 else{const t={id:uid(),...v,...(tTheme!=='tea'?{theme:tTheme}:{}),...(tCover?{cover:tCover}:{}),map:v.cur==='KRW'?'naver':'google',hotel:'',hotelNote:'',flights:[],exp:[],lists:{pack:['護照','信用卡','當地現金','交通卡','充電器、行動電源','上網 eSIM / SIM','常用藥品'].map((n,i)=>({id:'p'+i,n,done:false})),shop:[],food:[],tix:[]}};t.days=mkDays(t);S.trips.push(t);commit({trip:t});$('#tdlg').close();go(t.id);toast('建好了，開始排行程吧')}};
 $('#t-del').onclick=()=>{const t=T(),B=$('#t-del');if(!B.classList.contains('sure')){B.classList.add('sure');B.textContent=t.shared?'再按一次，確定移除':'再按一次，確定刪除';return}keep();S.trips=S.trips.filter(x=>x!==t);commit({delTrip:t});$('#tdlg').close();go(null);toast('已刪除「'+t.name+'」',true)};
 
@@ -668,28 +669,36 @@ const L=T().flights;if(fItem<0)L.push(f);else L[fItem]=f;commit();$('#fdlg').clo
 $('#f-del').onclick=()=>{keep();T().flights.splice(fItem,1);commit();$('#fdlg').close();renderFly();toast('已刪除航班',true)};
 
 /* money */
+const dowOf=x=>DOW[pd(x).getDay()],isD=x=>/^\d{4}-\d\d-\d\d$/.test(x||'');
+/* an expense is on trip day x.day, or (day -1) on any other calendar date x.date, or undated */
+function setDay(v,date){$('#e-day').value=v;$('#e-date').hidden=v!=='x';$('#e-date').required=v==='x';if(v==='x')$('#e-date').value=date||iso(today())}
+const defDay=()=>stat(T())[0]==='up'?setDay('x'):setDay(String(ui.day));
+let dayFor=null;
 function renderMoney(){const t=T(),E=t.exp,tot=spent(t);
 $('#tot').innerHTML=fmt(tot)+'<small>TWD</small>';$('#tot-k').textContent=t.cur==='TWD'||!tot?'':'≈ '+sym(t)+fmt(tot*t.rate);$('#rate').value=t.rate;$('#rate-u').textContent=cname(t);
 $('#cur-l').textContent=sym(t)+' '+cname(t);$('#cur-l').hidden=t.cur==='TWD';if(t.cur==='TWD')ui.cur='TWD';
 const by=CATS.map(c=>[c,E.filter(x=>x.category===c).reduce((a,x)=>a+twd(x,t),0)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]),mx=by[0]?.[1]||1;
 $('#bars').innerHTML=by.length?by.map(([c,v])=>'<div class="bar"><span>'+c+'</span><div class="tr"><span style="width:'+Math.max(3,v/mx*100)+'%"></span></div><span>NT$'+fmt(v)+'</span></div>').join(''):'';
-const dv=$('#e-day').value;$('#e-day').innerHTML='<option value="-1">不指定日期</option>'+t.days.map((d,i)=>'<option value="'+i+'">'+esc(sd(d.date)+' '+d.dow)+'</option>').join('');$('#e-day').value=dv&&+dv<t.days.length?dv:String(ui.day);
+const dv=dayFor===t.id?$('#e-day').value:'',dd=$('#e-date').value;dayFor=t.id;$('#e-day').innerHTML='<option value="x">選其他日期</option>'+t.days.map((d,i)=>'<option value="'+i+'">'+esc(sd(d.date)+' '+d.dow)+'</option>').join('')+'<option value="-1">不指定日期</option>';if(dv==='x')setDay('x',dd);else if(dv&&+dv<t.days.length)setDay(dv);else defDay();
 $('#e-cat').innerHTML=CATS.map(c=>'<button type="button" data-c="'+c+'" aria-pressed="'+(c===ui.cat)+'">'+c+'</button>').join('');
 $$('#e-cur button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===ui.cur));
 $('#e-count').textContent=E.length+' 筆';const past=stat(t)[0]==='past',op=!past||!!ui.eid||!!ui.ef;$('#ef').hidden=!op;$('#e-open').hidden=op;$('#e-cancel').hidden=!(ui.eid||(past&&ui.ef));$('#e-cancel').textContent=ui.eid?'取消編輯':'取消';
-const g=t.days.map((d,i)=>({d,xs:E.filter(x=>x.day===i)})).filter(x=>x.xs.length);const nd=E.filter(x=>!(x.day>=0&&x.day<t.days.length));if(nd.length)g.push({d:{date:'沒記日期',dow:'（出發前、整趟的花費）'},xs:nd});
+const g=t.days.map((d,i)=>({d,xs:E.filter(x=>x.day===i)})).filter(x=>x.xs.length);const off=E.filter(x=>!(x.day>=0&&x.day<t.days.length)),od=[...new Set(off.filter(x=>isD(x.date)).map(x=>x.date))].sort().map(k=>({k,d:{date:md(k),dow:dowOf(k)+(k<t.start?'・出發前':'')},xs:off.filter(x=>x.date===k)}));
+g.unshift(...od.filter(x=>x.k<t.start));g.push(...od.filter(x=>x.k>=t.start));const nd=off.filter(x=>!isD(x.date));if(nd.length)g.push({d:{date:'沒記日期',dow:''},xs:nd});
 $('#elist').innerHTML=g.length?g.map(({d,xs})=>'<div class="box grp"><div class="gh"><span>'+esc(sd(d.date)+' '+d.dow)+'</span><span>NT$'+fmt(xs.reduce((a,x)=>a+twd(x,t),0))+'</span></div>'+xs.map(x=>{const loc=x.currency!=='TWD';return '<div class="er"><div><h4>'+esc(x.name)+'</h4><p>'+esc(x.category)+(x.payer?' · '+esc(x.payer)+' 付':'')+'</p><div class="ed"><button data-ee="'+esc(x.id)+'">編輯</button><button data-ex="'+esc(x.id)+'">刪除</button></div></div><div class="m">'+(loc?esc((CUR[x.currency]||[x.currency])[0]):'NT$')+fmt(x.amount)+(loc?'<p>約 NT$'+fmt(twd(x,t))+'</p>':'')+'</div></div>'}).join('')+'</div>').join(''):'<div class="empty">還沒有花費</div>'}
 $('#rate').onchange=e=>{const n=+e.target.value;if(n>0){T().rate=n;commit();renderMoney()}else e.target.value=T().rate};
 $('#e-cur').onclick=e=>{const b=e.target.closest('[data-c]');if(b){ui.cur=b.dataset.c;$$('#e-cur button').forEach(x=>x.setAttribute('aria-pressed',x===b))}};
 $('#e-cat').onclick=e=>{const b=e.target.closest('[data-c]');if(b){ui.cat=b.dataset.c;$$('#e-cat button').forEach(x=>x.setAttribute('aria-pressed',x===b))}};
-function resetE(){ui.eid=null;ui.ef=false;$('#ef').reset();$('#ef-h').textContent='新增一筆';$('#e-save').textContent='記下來';$('#e-cancel').hidden=true;$('#e-day').value=String(ui.day)}
+function resetE(){ui.eid=null;ui.ef=false;$('#ef').reset();$('#ef-h').textContent='新增一筆';$('#e-save').textContent='記下來';$('#e-cancel').hidden=true;defDay()}
+$('#e-day').onchange=e=>setDay(e.target.value);
 $('#e-cancel').onclick=()=>{resetE();renderMoney()};$('#e-open').onclick=()=>{ui.ef=true;renderMoney();$('#ef').scrollIntoView({behavior:'smooth',block:'start'})};
 $('#ef').onsubmit=e=>{e.preventDefault();const t=T(),amount=+$('#e-amt').value,name=$('#e-name').value.trim();if(!name||!(amount>0))return;
-const old=ui.eid&&t.exp.find(y=>y.id===ui.eid);const x={id:ui.eid||uid(),ts:old?.ts||Date.now(),name,amount,currency:ui.cur==='TWD'?'TWD':t.cur,category:ui.cat,day:$('#e-day').value===''?-1:+$('#e-day').value,payer:$('#e-payer').value.trim()};
+const old=ui.eid&&t.exp.find(y=>y.id===ui.eid);const x={id:ui.eid||uid(),ts:old?.ts||Date.now(),name,amount,currency:ui.cur==='TWD'?'TWD':t.cur,category:ui.cat,day:-1,payer:$('#e-payer').value.trim()};
+const dv=$('#e-day').value,dd=$('#e-date').value;if(dv==='x'){if(!isD(dd))return;const k=Math.round((pd(dd)-pd(t.start))/864e5);if(k>=0&&k<t.days.length)x.day=k;else x.date=dd}else if(dv!=='')x.day=+dv;
 if(ui.eid)t.exp[t.exp.findIndex(y=>y.id===ui.eid)]=x;else t.exp.push(x);commit({exp:x});resetE();renderMoney();toast('記好了')};
 $('#elist').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=T();
 if(b.dataset.ex){keep();t.exp=t.exp.filter(x=>x.id!==b.dataset.ex);commit({delExp:b.dataset.ex});renderMoney();toast('已刪除',true)}
-else if(b.dataset.ee){const x=t.exp.find(y=>y.id===b.dataset.ee);if(!x)return;ui.eid=x.id;ui.cur=x.currency==='TWD'?'TWD':'L';ui.cat=x.category;$('#e-amt').value=x.amount;$('#e-name').value=x.name;$('#e-payer').value=x.payer||'';renderMoney();$('#e-day').value=x.day>=0&&x.day<t.days.length?String(x.day):'-1';$('#ef-h').textContent='編輯這筆';$('#e-save').textContent='儲存變更';$('#e-cancel').hidden=false;$('#ef').scrollIntoView({behavior:'smooth',block:'start'})}};
+else if(b.dataset.ee){const x=t.exp.find(y=>y.id===b.dataset.ee);if(!x)return;ui.eid=x.id;ui.cur=x.currency==='TWD'?'TWD':'L';ui.cat=x.category;$('#e-amt').value=x.amount;$('#e-name').value=x.name;$('#e-payer').value=x.payer||'';renderMoney();x.day>=0&&x.day<t.days.length?setDay(String(x.day)):isD(x.date)?setDay('x',x.date):setDay('-1');$('#ef-h').textContent='編輯這筆';$('#e-save').textContent='儲存變更';$('#e-cancel').hidden=false;$('#ef').scrollIntoView({behavior:'smooth',block:'start'})}};
 
 /* prep */
 const IMGRE=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
@@ -726,7 +735,7 @@ $('#dl').onclick=()=>{try{const a=document.createElement('a'),u=URL.createObject
 $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(S,null,1));toast('已複製，可以貼到記事本保存')}catch{toast('這裡不能複製')}};
 const POS={'pads.webp':'35% 90%','cheese.webp':'66% 88%','seafood.webp':'66% 88%'};
 $('#imp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{if(f.size>4e6)throw 0;const o=JSON.parse(await f.text()),str=v=>typeof v==='string'?v:'';
-if(o&&o.v===2&&o.trip&&typeof o.trip==='object'){const t=norm(JSON.parse(JSON.stringify(o.trip)));delete t.shared;delete t.canceled;t.id=uid();t.exp=arr(o.trip.exp).filter(x=>x&&+x.amount>0).map((x,i)=>({id:/^[a-z0-9]+$/i.test(x.id||'')?x.id:uid(),ts:x.ts||i+1,name:str(x.name),amount:+x.amount,currency:typeof x.currency==='string'?x.currency:'TWD',category:CATS.includes(x.category)?x.category:'其他',day:Number.isInteger(x.day)?x.day:-1,payer:str(x.payer)}));
+if(o&&o.v===2&&o.trip&&typeof o.trip==='object'){const t=norm(JSON.parse(JSON.stringify(o.trip)));delete t.shared;delete t.canceled;t.id=uid();t.exp=arr(o.trip.exp).filter(x=>x&&+x.amount>0).map((x,i)=>({id:/^[a-z0-9]+$/i.test(x.id||'')?x.id:uid(),ts:x.ts||i+1,name:str(x.name),amount:+x.amount,currency:typeof x.currency==='string'?x.currency:'TWD',category:CATS.includes(x.category)?x.category:'其他',day:Number.isInteger(x.day)?x.day:-1,...(isD(x.date)?{date:x.date}:{}),payer:str(x.payer)}));
 if(!t.name||!/^\d{4}-\d\d-\d\d$/.test(t.start||'')||!/^\d{4}-\d\d-\d\d$/.test(t.end||'')||!t.days.length)throw 0;keep();S.trips.push(t);commit({trip:t});go(t.id);return toast('已加入「'+t.name+'」',true)}
 if(o&&o.v===2&&Array.isArray(o.trips)){keep();S=o;S.trips.forEach(norm);commit({all:true});go(null);return toast('已匯入全部資料',true)}
 if(!(o&&o.version===3&&o.data&&Array.isArray(o.data.days)&&o.data.days.length))throw 0;const od=o.data;
