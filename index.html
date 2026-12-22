@@ -270,9 +270,14 @@ main{max-width:640px;margin:0 auto;padding:20px 16px 60px}
 .ck input:checked{background:var(--coral);border-color:var(--coral)}.ck input:checked:after{content:"✓";color:#fff;font-weight:700;font-size:14px;line-height:1}
 .ck .tx{flex:1}.ck .tx b{display:block;font-weight:500}.ck .tx small{color:var(--mute);font-size:13px}
 .ck.done .tx b{text-decoration:line-through;color:var(--mute)}
-.ck .th{width:52px;height:52px;flex:none;border-radius:10px;background-image:var(--sprite);background-size:525% auto;background-repeat:no-repeat}
+.ck .th{width:52px;height:52px;flex:none;border-radius:10px;background-image:var(--sprite);background-size:525% auto;background-repeat:no-repeat;position:relative;overflow:hidden;cursor:pointer;display:grid;place-items:center}
+.ck .th.ph,.ck .th.add{background-image:none}.ck .th.add{border:1.5px dashed var(--line);color:var(--mute);font-size:24px;line-height:1}
+.ck .th img{width:100%;height:100%;object-fit:cover}.ck .th input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.thw{position:relative;flex:none}.thx{position:absolute;top:-8px;right:-8px;width:24px;height:24px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font-size:14px;line-height:24px;padding:0}
 .ck .rm{border:0;background:none;color:var(--mute);font-size:13px;min-height:44px;padding:0 4px}
-.addl{display:flex;gap:8px;margin-top:14px}
+.addl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.6fr) auto;gap:8px;margin-top:14px}
+.lg{display:flex;justify-content:space-between;align-items:center;margin:16px 0 0;padding:6px 10px;border-radius:10px;background:var(--acc2);color:var(--acc);font-size:15px}.lg small{font-weight:500}
+.ck .tx{cursor:pointer}
 .addl .btn{flex:none}
 </style>
 <div class="sec"><div class="ic" style="background:var(--mint);color:#2f7a4a"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><h2>出發前準備</h2></div></div>
@@ -317,6 +322,11 @@ dialog h2{margin:0 0 14px;font-size:20px}
 <button type="button" class="btn danger full" id="f-del" hidden style="margin-top:12px">刪除這個航班</button></form></dialog>
 <dialog id="sdlg"><h2 id="sh-h">分享這一趟</h2><p class="note" id="sh-n"></p><div class="code" id="sh-c" hidden></div>
 <div class="acts"><button type="button" class="btn" id="sh-x">關閉</button><button type="button" class="btn hot" id="sh-ok">開始分享</button></div></dialog>
+<dialog id="idlg"><form id="if"><h2>編輯項目</h2>
+<label>名稱<input id="i-n" maxlength="80" required></label>
+<label>店家<input id="i-g" maxlength="30" list="i-gl" autocomplete="off"><datalist id="i-gl"></datalist></label>
+<label>備註<input id="i-d" maxlength="120"></label>
+<div class="acts"><button type="button" class="btn" id="i-x">取消</button><button class="btn hot">儲存</button></div></form></dialog>
 <div id="toast" role="status"><span id="toast-t"></span><button id="toast-b" hidden>復原</button></div>
 </div>
 
@@ -594,15 +604,32 @@ if(b.dataset.ex){keep();t.exp=t.exp.filter(x=>x.id!==b.dataset.ex);commit({delEx
 else if(b.dataset.ee){const x=t.exp.find(y=>y.id===b.dataset.ee);if(!x)return;ui.eid=x.id;ui.cur=x.currency==='TWD'?'TWD':'L';ui.cat=x.category;$('#e-amt').value=x.amount;$('#e-name').value=x.name;$('#e-payer').value=x.payer||'';renderMoney();$('#e-day').value=String(x.day);$('#ef-h').textContent='編輯這筆';$('#e-save').textContent='儲存變更';$('#e-cancel').hidden=false;$('#ef').scrollIntoView({behavior:'smooth',block:'start'})}};
 
 /* prep */
+const IMGRE=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
+function thumb(x){const f='<input type="file" accept="image/*" data-img="'+esc(x.id)+'">';
+if(x.img&&IMGRE.test(x.img))return '<span class="thw"><label class="th ph" aria-label="換圖片"><img src="'+x.img+'" alt="">'+f+'</label><button class="thx" data-noimg="'+esc(x.id)+'" aria-label="刪除圖片">×</button></span>';
+if(x.pos)return '<label class="th" style="background-position:'+esc(x.pos)+'" aria-label="換圖片">'+f+'</label>';
+return '<label class="th add" aria-label="加圖片">＋'+f+'</label>'}
+function shrink(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{let m=320,q=.75,c,d;do{const s=Math.min(1,m/Math.max(im.width,im.height));c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*s));c.height=Math.max(1,Math.round(im.height*s));c.getContext('2d').drawImage(im,0,0,c.width,c.height);d=c.toDataURL('image/jpeg',q);m-=60;q-=.1}while(d.length>60000&&m>100);URL.revokeObjectURL(u);ok(d)};im.onerror=()=>{URL.revokeObjectURL(u);no()};im.src=u})}
 function renderPrep(){const t=T(),L=t.lists[ui.chk]||[],n=L.filter(x=>x.done).length;
 $$('.ctabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.c===ui.chk));
 $('#clist').innerHTML='<div class="lh"><h3>'+CT[ui.chk]+'</h3><span class="chip">'+n+' / '+L.length+'</span></div><div class="prog"><span style="width:'+(L.length?n/L.length*100:0)+'%"></span></div>'+
-(L.length?L.map(x=>'<div class="ck'+(x.done?' done':'')+'"><input type="checkbox" data-k="'+esc(x.id)+'"'+(x.done?' checked':'')+' aria-label="'+esc(x.n)+'">'+(x.pos?'<div class="th" style="background-position:'+esc(x.pos)+'" role="img" aria-label="示意圖"></div>':'')+'<div class="tx"><b>'+esc(x.n)+'</b>'+(x.d?'<small>'+esc(x.d)+'</small>':'')+(arr(x.l).length?'<span class="lks">'+links(x.l)+'</span>':'')+'</div><button class="rm" data-r="'+esc(x.id)+'">移除</button></div>').join(''):'<div class="empty" style="margin-top:12px">還沒有東西</div>')+
-'<form class="addl" id="addl"><input name="n" maxlength="80" placeholder="新增'+CT[ui.chk]+'…" aria-label="新增項目" required><button class="btn hot">加入</button></form>'}
+(L.length?groupsHtml(L):'<div class="empty" style="margin-top:12px">還沒有東西</div>')+
+'<form class="addl" id="addl"><input name="n" maxlength="80" placeholder="新增'+CT[ui.chk]+'…" aria-label="新增項目" required><input name="g" maxlength="30" placeholder="店家" aria-label="店家" list="glist" autocomplete="off"><button class="btn hot">加入</button><datalist id="glist">'+grpNames(L).map(g=>'<option value="'+esc(g)+'">').join('')+'</datalist></form>'}
+function rowHtml(x){return '<div class="ck'+(x.done?' done':'')+'"><input type="checkbox" data-k="'+esc(x.id)+'"'+(x.done?' checked':'')+' aria-label="'+esc(x.n)+'">'+thumb(x)+'<div class="tx" data-e="'+esc(x.id)+'"><b>'+esc(x.n)+'</b>'+(x.d?'<small>'+esc(x.d)+'</small>':'')+(arr(x.l).length?'<span class="lks">'+links(x.l)+'</span>':'')+'</div><button class="rm" data-r="'+esc(x.id)+'">移除</button></div>'}
+const grpNames=L=>[...new Set(L.map(x=>(x.g||'').trim()).filter(Boolean))];
+function groupsHtml(L){const G=grpNames(L);if(!G.length)return L.map(rowHtml).join('');
+const sec=(name,xs)=>xs.length?'<h4 class="lg"><span>'+esc(name)+'</span><small>'+xs.filter(x=>x.done).length+' / '+xs.length+'</small></h4>'+xs.map(rowHtml).join(''):'';
+return G.map(g=>sec(g,L.filter(x=>(x.g||'').trim()===g))).join('')+sec('其他',L.filter(x=>!(x.g||'').trim()))}
 $('.ctabs').onclick=e=>{const b=e.target.closest('[data-c]');if(b){ui.chk=b.dataset.c;renderPrep()}};
-$('#clist').addEventListener('change',e=>{const k=e.target.dataset.k;if(k){const x=T().lists[ui.chk].find(y=>y.id===k);if(x){x.done=e.target.checked;commit();renderPrep()}}});
-$('#clist').addEventListener('click',e=>{const r=e.target.closest('[data-r]');if(r){keep();const t=T();t.lists[ui.chk]=t.lists[ui.chk].filter(x=>x.id!==r.dataset.r);commit();renderPrep();toast('已移除',true)}});
-$('#clist').addEventListener('submit',e=>{e.preventDefault();const n=e.target.elements.n.value.trim(),t=T();if(n){(t.lists[ui.chk]||(t.lists[ui.chk]=[])).push({id:uid(),n,done:false});commit();renderPrep()}});
+$('#clist').addEventListener('change',async e=>{const id=e.target.dataset.img;if(id){const f=e.target.files&&e.target.files[0];if(!f)return;const x=T().lists[ui.chk].find(y=>y.id===id);if(!x)return;try{const d=await shrink(f);x.img=d;delete x.pos;commit();renderPrep();toast('已加上圖片')}catch{toast('這張圖片讀不到，換一張試試')}return}const k=e.target.dataset.k;if(k){const x=T().lists[ui.chk].find(y=>y.id===k);if(x){x.done=e.target.checked;commit();renderPrep()}}});
+$('#clist').addEventListener('click',e=>{const n=e.target.closest('[data-noimg]');if(n){const x=T().lists[ui.chk].find(y=>y.id===n.dataset.noimg);if(x){keep();delete x.img;commit();renderPrep();toast('已刪除圖片',true)}return}const r=e.target.closest('[data-r]');if(r){keep();const t=T();t.lists[ui.chk]=t.lists[ui.chk].filter(x=>x.id!==r.dataset.r);commit();renderPrep();toast('已移除',true)}});
+$('#clist').addEventListener('submit',e=>{e.preventDefault();const n=e.target.elements.n.value.trim(),g=e.target.elements.g.value.trim(),t=T();if(n){const x={id:uid(),n,done:false};if(g)x.g=g;(t.lists[ui.chk]||(t.lists[ui.chk]=[])).push(x);commit();renderPrep();const a=$('#addl');if(a&&g)a.elements.g.value=g;if(a)a.elements.n.focus()}});
+let iEdit=null;
+$('#clist').addEventListener('click',e=>{const tx=e.target.closest('[data-e]');if(!tx||e.target.closest('a'))return;const x=T().lists[ui.chk].find(y=>y.id===tx.dataset.e);if(!x)return;iEdit=x.id;
+$('#i-n').value=x.n||'';$('#i-g').value=x.g||'';$('#i-d').value=x.d||'';$('#i-gl').innerHTML=grpNames(T().lists[ui.chk]).map(g=>'<option value="'+esc(g)+'">').join('');$('#idlg').showModal()});
+$('#i-x').onclick=()=>$('#idlg').close();
+$('#if').onsubmit=e=>{e.preventDefault();const x=T().lists[ui.chk].find(y=>y.id===iEdit);if(!x)return $('#idlg').close();const n=$('#i-n').value.trim();if(!n)return;
+x.n=n;const g=$('#i-g').value.trim(),d=$('#i-d').value.trim();if(g)x.g=g;else delete x.g;if(d)x.d=d;else delete x.d;commit();$('#idlg').close();renderPrep()};
 
 /* backup */
 $('#dl').onclick=()=>{try{const a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));a.href=u;a.download='旅行手帳備份-'+iso(today())+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);toast('已下載，存在「檔案」App 裡')}catch{toast('下載失敗，改用「複製全部資料」')}};
