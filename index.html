@@ -173,6 +173,7 @@ main{max-width:640px;margin:0 auto;padding:20px 16px 60px}
 .mvr p,.pc p{margin:4px 0 0;font-size:14px;color:var(--mute)}
 .pc{padding:12px 16px}
 .pc h4{margin:0;font-size:16px;line-height:1.45;font-weight:700}
+.lks{display:block}.map{margin-inline-end:14px}
 .map{display:inline-block;margin-top:6px;font-size:13px;font-weight:700;color:var(--coral);text-decoration:none}
 .ed{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .ed button{font-size:13px;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:4px 10px;min-height:34px}
@@ -294,6 +295,7 @@ dialog h2{margin:0 0 14px;font-size:20px}
 <label>名稱<input id="d-n" maxlength="80" required placeholder="地點，或「A → B」"></label>
 <label>備註<textarea id="d-d" rows="2" maxlength="200"></textarea></label>
 <label>地圖搜尋字（選填）<input id="d-q" maxlength="120" placeholder="店名或當地文字名稱"></label>
+<label>參考連結（選填，一行一個）<textarea id="d-l" rows="2" inputmode="url" autocapitalize="off" placeholder="貼上文章、IG、Threads 的網址"></textarea></label>
 <div class="acts"><button type="button" class="btn" id="d-x">取消</button><button class="btn hot">儲存</button></div></form></dialog>
 
 <dialog id="tdlg"><form id="tf"><h2 id="th">新增旅行</h2>
@@ -384,7 +386,9 @@ else{c='ro';t='離線中・顯示上次的資料，連上網路後會自動同�
 $('#sync').className='box sync '+c;$('#sync-t').textContent=t}
 function saveLocal(){try{localStorage.setItem(CACHE,JSON.stringify(S))}catch{}}
 const arr=v=>Array.isArray(v)?v.filter(x=>x!=null):v&&typeof v==='object'?Object.values(v):[];
-function norm(t){t.flights=arr(t.flights);t.days=arr(t.days).map(d=>({...d,items:arr(d.items)}));const l=t.lists||{};t.lists={pack:arr(l.pack),shop:arr(l.shop),food:arr(l.food),tix:arr(l.tix)};return t}
+function norm(t){t.flights=arr(t.flights);t.days=arr(t.days).map(d=>({...d,items:arr(d.items).map(x=>({...x,l:arr(x.l)}))}));const l=t.lists||{},li=a=>arr(a).map(x=>({...x,l:arr(x.l)}));t.lists={pack:li(l.pack),shop:li(l.shop),food:li(l.food),tix:li(l.tix)};return t}
+const lab=u=>{try{const h=new URL(u).hostname.replace(/^www\./,'');return /instagram/.test(h)?'IG':/threads/.test(h)?'Threads':/youtu/.test(h)?'YouTube':h}catch{return '連結'}};
+const links=l=>arr(l).filter(u=>/^https:\/\/\S+$/.test(u)).map(u=>'<a class="map lk" href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">'+esc(lab(u))+' ↗</a>').join('');
 const core=t=>{const{exp,...c}=t;return JSON.parse(JSON.stringify(c))};
 const sortExp=o=>Object.values(o||{}).sort((a,b)=>(a.ts||0)-(b.ts||0));
 function expTree(t){const o={};t.exp.forEach((x,i)=>{o[x.id]={...x,ts:x.ts||i+1}});return o}
@@ -528,7 +532,7 @@ $('#day').innerHTML='<div class="box day"><div class="art" aria-hidden="true">'+
 const sel=$('#steps [aria-selected=true]');if(sel)sel.scrollIntoView({block:'nearest',inline:'center'});
 $('#tl').innerHTML=d.items.length?d.items.map((x,i)=>{const ed=ui.edit?'<div class="ed"><button data-a="e" data-i="'+i+'">編輯</button><button data-a="u" data-i="'+i+'"'+(i?'':' disabled')+'>上移</button><button data-a="w" data-i="'+i+'"'+(i<d.items.length-1?'':' disabled')+'>下移</button><button data-a="s" data-i="'+i+'">'+(x.skip?'改回有去':'標成沒去')+'</button><button data-a="x" data-i="'+i+'">刪除</button></div>':'';
 const sk=x.skip?'<span class="chip 沒去">沒去</span> ':'';
-const map=x.q?'<a class="map" href="'+esc(mapUrl(t,x.q))+'" target="_blank" rel="noopener noreferrer">在地圖打開 ↗</a>':'';
+const map=(x.q?'<a class="map" href="'+esc(mapUrl(t,x.q))+'" target="_blank" rel="noopener noreferrer">在地圖打開 ↗</a>':'')+links(x.l);
 const tm='<div class="tm'+(/^\d/.test(x.t)?' n':'')+'">'+esc(x.t)+'</div><div class="dot"></div>';
 return x.m?'<div class="it mv'+(x.skip?' skip':'')+'">'+tm+'<div class="mvr"><div class="row">'+sk+'<span class="chip '+esc(x.m)+'">'+esc(x.m)+'</span><span>'+esc(x.n)+'</span></div>'+(x.d?'<p>'+esc(x.d)+'</p>':'')+map+ed+'</div></div>'
 :'<div class="it'+(x.skip?' skip':'')+'">'+tm+'<div class="box pc">'+sk+'<h4>'+esc(x.n)+'</h4>'+(x.d?'<p>'+esc(x.d)+'</p>':'')+map+ed+'</div></div>'}).join(''):(ui.edit?'':'<div class="empty">這天還沒排，按右上角「編輯」新增。</div>');
@@ -544,9 +548,9 @@ if(a==='s'){if(it[i].skip)delete it[i].skip;else it[i].skip=true;commit();render
 if(a==='x'){keep();const n=it[i].n;it.splice(i,1);commit();renderPlan();return toast('已刪除「'+n+'」',true)}
 const j=a==='u'?i-1:i+1;if(j<0||j>=it.length)return;[it[i],it[j]]=[it[j],it[i]];commit();renderPlan()};
 function openItem(i){dItem=i;const x=i<0?{t:'',m:'',n:'',d:'',q:''}:T().days[ui.day].items[i];$('#dh').textContent=i<0?'新增一站':'編輯這一站';
-$('#d-t').value=x.t;$('#d-m').value=x.m;$('#d-n').value=x.n;$('#d-d').value=x.d;$('#d-q').value=x.q;$('#dlg').showModal()}
+$('#d-t').value=x.t;$('#d-m').value=x.m;$('#d-n').value=x.n;$('#d-d').value=x.d;$('#d-q').value=x.q;$('#d-l').value=arr(x.l).join('\n');$('#dlg').showModal()}
 $('#d-x').onclick=()=>$('#dlg').close();
-$('#df').onsubmit=e=>{e.preventDefault();const x={t:$('#d-t').value.trim(),m:$('#d-m').value,n:$('#d-n').value.trim(),d:$('#d-d').value.trim(),q:$('#d-q').value.trim()};if(!x.t||!x.n)return;
+$('#df').onsubmit=e=>{e.preventDefault();const x={t:$('#d-t').value.trim(),m:$('#d-m').value,n:$('#d-n').value.trim(),d:$('#d-d').value.trim(),q:$('#d-q').value.trim(),l:$('#d-l').value.split(/\s+/).map(u=>u.trim()).filter(u=>/^https:\/\/\S+$/.test(u)).slice(0,10)};if(!x.l.length)delete x.l;if(!x.t||!x.n)return;
 const it=T().days[ui.day].items;if(dItem<0)it.push(x);else it[dItem]=x;commit();$('#dlg').close();renderPlan();toast('已儲存')};
 
 /* fly */
@@ -575,7 +579,7 @@ const dv=$('#e-day').value;$('#e-day').innerHTML=t.days.map((d,i)=>'<option valu
 $('#e-cat').innerHTML=CATS.map(c=>'<button type="button" data-c="'+c+'" aria-pressed="'+(c===ui.cat)+'">'+c+'</button>').join('');
 $$('#e-cur button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===ui.cur));
 $('#e-count').textContent=E.length+' 筆';
-const g=t.days.map((d,i)=>({d,xs:E.filter(x=>x.day===i)})).filter(x=>x.xs.length);
+const g=t.days.map((d,i)=>({d,xs:E.filter(x=>x.day===i)})).filter(x=>x.xs.length);const nd=E.filter(x=>!(x.day>=0&&x.day<t.days.length));if(nd.length)g.push({d:{date:'沒記日期',dow:'（出發前、整趟的花費）'},xs:nd});
 $('#elist').innerHTML=g.length?g.map(({d,xs})=>'<div class="box grp"><div class="gh"><span>'+esc(d.date+' '+d.dow)+'</span><span>NT$'+fmt(xs.reduce((a,x)=>a+twd(x,t),0))+'</span></div>'+xs.map(x=>{const loc=x.currency!=='TWD';return '<div class="er"><div><h4>'+esc(x.name)+'</h4><p>'+esc(x.category)+(x.payer?' · '+esc(x.payer)+' 付':'')+'</p><div class="ed"><button data-ee="'+esc(x.id)+'">編輯</button><button data-ex="'+esc(x.id)+'">刪除</button></div></div><div class="m">'+(loc?esc((CUR[x.currency]||[x.currency])[0]):'NT$')+fmt(x.amount)+(loc?'<p>約 NT$'+fmt(twd(x,t))+'</p>':'')+'</div></div>'}).join('')+'</div>').join(''):'<div class="empty">還沒有花費，旅行開始就記第一筆吧。</div>'}
 $('#rate').onchange=e=>{const n=+e.target.value;if(n>0){T().rate=n;commit();renderMoney()}else e.target.value=T().rate};
 $('#e-cur').onclick=e=>{const b=e.target.closest('[data-c]');if(b){ui.cur=b.dataset.c;$$('#e-cur button').forEach(x=>x.setAttribute('aria-pressed',x===b))}};
@@ -593,7 +597,7 @@ else if(b.dataset.ee){const x=t.exp.find(y=>y.id===b.dataset.ee);if(!x)return;ui
 function renderPrep(){const t=T(),L=t.lists[ui.chk]||[],n=L.filter(x=>x.done).length;
 $$('.ctabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.c===ui.chk));
 $('#clist').innerHTML='<div class="lh"><h3>'+CT[ui.chk]+'</h3><span class="chip">'+n+' / '+L.length+'</span></div><div class="prog"><span style="width:'+(L.length?n/L.length*100:0)+'%"></span></div>'+
-(L.length?L.map(x=>'<div class="ck'+(x.done?' done':'')+'"><input type="checkbox" data-k="'+esc(x.id)+'"'+(x.done?' checked':'')+' aria-label="'+esc(x.n)+'">'+(x.pos?'<div class="th" style="background-position:'+esc(x.pos)+'" role="img" aria-label="示意圖"></div>':'')+'<div class="tx"><b>'+esc(x.n)+'</b>'+(x.d?'<small>'+esc(x.d)+'</small>':'')+'</div><button class="rm" data-r="'+esc(x.id)+'">移除</button></div>').join(''):'<div class="empty" style="margin-top:12px">還沒有東西</div>')+
+(L.length?L.map(x=>'<div class="ck'+(x.done?' done':'')+'"><input type="checkbox" data-k="'+esc(x.id)+'"'+(x.done?' checked':'')+' aria-label="'+esc(x.n)+'">'+(x.pos?'<div class="th" style="background-position:'+esc(x.pos)+'" role="img" aria-label="示意圖"></div>':'')+'<div class="tx"><b>'+esc(x.n)+'</b>'+(x.d?'<small>'+esc(x.d)+'</small>':'')+(arr(x.l).length?'<span class="lks">'+links(x.l)+'</span>':'')+'</div><button class="rm" data-r="'+esc(x.id)+'">移除</button></div>').join(''):'<div class="empty" style="margin-top:12px">還沒有東西</div>')+
 '<form class="addl" id="addl"><input name="n" maxlength="80" placeholder="新增'+CT[ui.chk]+'…" aria-label="新增項目" required><button class="btn hot">加入</button></form>'}
 $('.ctabs').onclick=e=>{const b=e.target.closest('[data-c]');if(b){ui.chk=b.dataset.c;renderPrep()}};
 $('#clist').addEventListener('change',e=>{const k=e.target.dataset.k;if(k){const x=T().lists[ui.chk].find(y=>y.id===k);if(x){x.done=e.target.checked;commit();renderPrep()}}});
@@ -605,6 +609,8 @@ $('#dl').onclick=()=>{try{const a=document.createElement('a'),u=URL.createObject
 $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(S,null,1));toast('已複製，可以貼到記事本保存')}catch{toast('這裡不能複製')}};
 const POS={'pads.webp':'35% 90%','cheese.webp':'66% 88%','seafood.webp':'66% 88%'};
 $('#imp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{if(f.size>4e6)throw 0;const o=JSON.parse(await f.text()),str=v=>typeof v==='string'?v:'';
+if(o&&o.v===2&&o.trip&&typeof o.trip==='object'){const t=norm(JSON.parse(JSON.stringify(o.trip)));delete t.shared;delete t.canceled;t.id=uid();t.exp=arr(o.trip.exp).filter(x=>x&&+x.amount>0).map((x,i)=>({id:/^[a-z0-9]+$/i.test(x.id||'')?x.id:uid(),ts:x.ts||i+1,name:str(x.name),amount:+x.amount,currency:typeof x.currency==='string'?x.currency:'TWD',category:CATS.includes(x.category)?x.category:'其他',day:Number.isInteger(x.day)?x.day:-1,payer:str(x.payer)}));
+if(!t.name||!/^\d{4}-\d\d-\d\d$/.test(t.start||'')||!/^\d{4}-\d\d-\d\d$/.test(t.end||'')||!t.days.length)throw 0;keep();S.trips.push(t);commit({trip:t});go(t.id);return toast('已加入「'+t.name+'」',true)}
 if(o&&o.v===2&&Array.isArray(o.trips)){keep();S=o;S.trips.forEach(norm);commit({all:true});go(null);return toast('已匯入全部資料',true)}
 if(!(o&&o.version===3&&o.data&&Array.isArray(o.data.days)&&o.data.days.length))throw 0;const od=o.data;
 const md=str(od.days[0].date).match(/^(\d\d)\/(\d\d)/);let y=today().getFullYear();if(md&&+md[1]<today().getMonth()+1)y++;
